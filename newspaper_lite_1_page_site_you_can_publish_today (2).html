@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Stand — Newspaper‑Lite</title>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@300;600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ink:#1a1a1a; --paper:#f7f6f2; --rule:#d7d4cc; --accent:#2d4a3a; --link:#0b57d0;
+      --max:1050px; --col:620px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;}
+    a{color:var(--link);text-underline-offset:2px}
+    header{border-bottom:1px solid var(--rule);background:linear-gradient(#fbfaf7,#f7f6f2)}
+    .wrap{max-width:var(--max);margin:auto;padding:18px}
+    .masthead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+    .brand{font-family:Newsreader,serif;letter-spacing:.02em}
+    .brand h1{margin:0;font-weight:800;font-size:clamp(28px,6vw,56px)}
+    .brand .dek{margin:.25rem 0 0;font-weight:300;font-size:clamp(12px,1.8vw,16px);color:#444}
+    nav a{margin-left:16px;text-decoration:none;color:var(--ink);font-weight:600}
+    nav a:hover{opacity:.7}
+
+   
+    /* Newspaper Stand (kiosk) */
+    .kiosk{max-width:var(--max);margin:28px auto 8px;padding:0 18px 22px;position:relative}
+    .awning{height:90px;border:1px solid var(--rule);border-bottom:none;border-radius:10px 10px 0 0;background:repeating-linear-gradient(90deg,#c7352f 0 30px,#f2efe7 30px 60px);box-shadow:inset 0 -8px 12px rgba(0,0,0,.08),0 2px 0 #e9e6de}
+    .sign{position:relative;max-width:calc(var(--max) - 90px);margin:-20px auto 6px;background:#111;color:#fff;border:1px solid #000;border-radius:8px;padding:10px 14px;box-shadow:0 10px 18px rgba(0,0,0,.18)}
+    .sign h2{margin:0;font-family:Newsreader,serif;font-weight:800;letter-spacing:.06em;font-size:clamp(18px,2.6vw,24px)}
+    .stand-body{border:1px solid var(--rule);border-top:none;border-radius:0 0 12px 12px;background:linear-gradient(#eae6dc,#e2ddd2);box-shadow:0 10px 30px rgba(0,0,0,.08)}
+    .shelf{position:relative;padding:14px 14px 28px;display:flex;gap:16px;overflow:auto;scroll-snap-type:x mandatory}
+    .shelf::-webkit-scrollbar{height:10px}
+    .shelf::-webkit-scrollbar-thumb{background:#cfcabf;border-radius:10px}
+    .shelf + .shelf{border-top:1px solid #dcd7cc}
+    .shelf:before{content:"";position:absolute;left:0;right:0;bottom:12px;height:12px;background:linear-gradient(#b99f7a,#a7895f);box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+
+    /* Covers styled as mini newspapers */
+    .cover{background:#fff;border:1px solid var(--rule);box-shadow:0 1px 0 #e9e6de,0 8px 18px rgba(0,0,0,.04);padding:14px 14px 12px;border-radius:6px;position:relative;cursor:pointer;transition:transform .15s ease, box-shadow .15s ease;width:300px;min-width:280px;scroll-snap-align:start}
+    .cover:before,.cover:after{content:"";position:absolute;inset:6px;z-index:-1;border:1px solid #e4e0d7;border-radius:6px;background:#fff;transform:translateY(4px);box-shadow:0 1px 0 #ece8df}
+    .cover:after{transform:translateY(8px)}
+    .cover:hover{transform:translateY(-2px) rotate(-.3deg);box-shadow:0 1px 0 #e9e6de,0 18px 30px rgba(0,0,0,.08)}
+    .flag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#666;border-bottom:1px solid var(--rule);padding-bottom:8px;margin-bottom:8px;display:flex;justify-content:space-between}
+    .headline{font-family:Newsreader,serif;font-weight:800;line-height:1.05;font-size:22px;margin:6px 0 8px}
+    .lede{font-size:14px;color:#333;line-height:1.4}
+    .thumb{height:160px;background:#ddd url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1200&auto=format&fit=crop') center/cover;border:1px solid var(--rule);border-radius:4px;margin:8px 0}
+    .price{position:absolute;right:10px;top:-10px;background:#f5f2ea;border:1px solid var(--rule);border-radius:999px;padding:4px 8px;font-size:12px;font-weight:700}
+    .meta{font-size:12px;color:#666;margin-top:6px}
+
+    /* Enhancements for swipe/drag shelves */
+    .shelf{scroll-behavior:smooth;touch-action:pan-x;cursor:grab}
+    .shelf.dragging{cursor:grabbing}
+
+    /* Modal / Issue page *//
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;padding:24px;z-index:50}
+    .modal.open{display:flex}
+    .issue{background:#fff;max-width:min(var(--max),100%);width:100%;border-radius:8px;border:1px solid var(--rule);box-shadow:0 20px 50px rgba(0,0,0,.25);overflow:hidden}
+    .issue header{background:#fff}
+    .issue .wrap{padding:20px clamp(16px,4vw,36px)}
+    .issue h2{font-family:Newsreader,serif;font-weight:800;font-size:clamp(28px,4vw,44px);margin:8px 0}
+    .sub{font-family:Newsreader,serif;color:#333;margin:0 0 12px;font-size:16px}
+    .byline{font-size:13px;color:#555;border-top:1px solid var(--rule);padding-top:10px;margin-top:8px}
+    .cols{column-width:var(--col);column-gap:42px}
+    .cols p{line-height:1.7;margin:0 0 1rem}
+    figure{break-inside:avoid;border:1px solid var(--rule);border-radius:6px;margin:1rem 0;padding:8px;background:#faf9f6}
+    figure img{width:100%;height:auto;border-radius:4px}
+    figcaption{font-size:12px;color:#555;margin-top:6px}
+    .close{position:sticky;top:0;margin:0 0 -28px auto;display:block;background:#fff;border:1px solid var(--rule);border-radius:20px;padding:6px 10px;font-size:13px;cursor:pointer}
+
+    /* About + Letters */
+    section{max-width:var(--max);margin:40px auto;padding:0 18px}
+    h3{font-family:Newsreader,serif;font-size:26px;margin:0 0 10px}
+    .card{background:#fff;border:1px solid var(--rule);border-radius:8px;padding:18px;box-shadow:0 1px 0 #e9e6de}
+    .letter-form{display:grid;gap:10px;margin-top:10px}
+    input, textarea{border:1px solid var(--rule);padding:10px;border-radius:6px;font:inherit;background:#fff}
+    textarea{min-height:120px}
+    button{background:var(--ink);color:#fff;border:0;padding:10px 14px;border-radius:6px;font-weight:600;cursor:pointer}
+    button:hover{opacity:.9}
+    footer{border-top:1px solid var(--rule);margin-top:40px}
+    .small{font-size:12px;color:#666}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap masthead">
+      <div class="brand">
+        <h1>The Stand</h1>
+        <p class="dek">A modern newspaper for things that never make the news.</p>
+      </div>
+      <nav>
+        <a href="#stand">Issues</a>
+        <a href="#about">About</a>
+        <a href="#letters">Letters</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Newspaper Stand (Kiosk) -->
+  <section class="kiosk" aria-label="Newspaper stand">
+    <div class="awning" aria-hidden="true"></div>
+    <div class="sign"><h2>THE STAND • NEWSSTAND</h2></div>
+    <div class="stand-body">
+      <!-- Shelves will be generated automatically by JS from the ISSUES object -->
+      <div id="shelves"></div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <h3>About the Project</h3>
+    <div class="card">
+      <p>This isn’t a news site — it’s a stand for the moments that never make the news. Each issue is a small act of observation: a photograph, a stretch of road, a fragment of conversation. Together they form a record of what it feels like to live in motion — to notice, to remember, to keep a hand on the pulse of ordinary life.</p>
+      <p>What you’ll find here shifts between long‑form essays and photographic reports. Every piece stands alone, yet they speak the same language: the quiet proof that even the smallest things carry weight.</p>
+    </div>
+  </section>
+
+  <!-- Letters / Contact -->
+  <section id="letters">
+    <h3>Letters to the Editor</h3>
+    <div class="card">
+      <p>If you have a story that deserves to be told, a place that holds meaning, or a response to something I’ve written, I’d love to hear from you. I’m open to collaborations, commissions, and press inquiries — or just write to share what a story meant to you. I read every letter.</p>
+      <p>Email: <a href="mailto:your@email">your@email</a></p>
+      <form class="letter-form" onsubmit="event.preventDefault(); alert('Thanks for your letter — delivered.'); this.reset();">
+        <input required placeholder="Your name" />
+        <input required type="email" placeholder="Your email" />
+        <textarea required placeholder="Your message"></textarea>
+        <button type="submit">Send Letter</button>
+      </form>
+      <p class="small">By sending a message you consent to being contacted back. No spam, no lists.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap small">© <span id="year"></span> The Stand — Vol. I · Printed digitally.</div>
+  </footer>
+
+  <!-- Modal container -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Issue viewer">
+    <article class="issue" aria-live="polite">
+      <div class="wrap">
+        <button class="close" id="close">Close ×</button>
+        <header>
+          <div class="flag" style="margin-top:8px"><span id="flag"></span><span id="date"></span></div>
+          <h2 id="title">Issue Title</h2>
+          <p class="sub" id="sub">Subhead / deck goes here.</p>
+          <p class="byline" id="byline">Byline</p>
+        </header>
+        <div class="cols" id="content"></div>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    const year = document.getElementById('year');
+    year.textContent = new Date().getFullYear();
+
+    // Minimal issue data – edit this with your real essays & images
+    const ISSUES = {
+      issue1:{
+        flag:'Vol. I · Issue 1', date:'Oct 2025', title:'The Floor, Again',
+        cover:'https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1600&auto=format&fit=crop',
+        card:'Empty lanes, a borrowed playlist, and the promise I still haven’t broken.',
+        sub:'Empty lanes, a borrowed playlist, and the promise I still haven’t broken.',
+        by:'Words & Photos by Asher Martinelli',
+        html:`
+          <p>The Sawgrass was strangely empty for a Sunday night. Driving home after dropping off a girl I had met too long ago, I let her music play the whole way. She knew I had let it. The lanes were empty, and I began to understand we had both overstayed our welcome in this moment.</p>
+          <figure>
+            <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1600&auto=format&fit=crop" alt="Night highway"/>
+            <figcaption>Night highway, South Florida. Photo: A. Martinelli</figcaption>
+          </figure>
+          <p>When I got home, I slept on the floor again — a small way of honoring the girl who once wore my mother’s wedding dress, the one I thought I’d see walk toward me in her own. I made her a promise once. I still haven’t had the guts to break it.</p>
+          <p>The AC hummed in the corner, the movie stuttered in the background, and my heart kept missing the beat.</p>
+        `
+      },
+      issue2:{
+        flag:'Vol. I · Issue 2', date:'Oct 2025', title:'Exit 96',
+        cover:'https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=1600&auto=format&fit=crop',
+        card:'Rest stops, paper cups, the way a conversation can outlast the drive.',
+        sub:'Rest stops, paper cups, the way a conversation can outlast the drive.',
+        by:'Words & Photos by A.M.',
+        html:`
+          <p>There’s a gas station off Exit 96 that sells coffee in cups too thin to hold a night. I pulled in anyway. The clerk counted change like a metronome while a stranger told me about his brother in Jacksonville. I nodded, then wrote it down in my head so I wouldn’t forget.</p>
+          <figure>
+            <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=1600&auto=format&fit=crop" alt="Rest stop at dusk"/>
+            <figcaption>Rest stop at dusk. Photo: A.M.</figcaption>
+          </figure>
+          <p>Some places are built to be left. But they still manage to keep a piece of you.</p>
+        `
+      },
+      issue3:{
+        flag:'Vol. I · Issue 3', date:'Oct 2025', title:'Field Notes: Springs',
+        cover:'https://images.unsplash.com/photo-1504898770365-14faca6f8a4b?q=80&w=1600&auto=format&fit=crop',
+        card:'Cold water, October light, rituals that hold a season together.',
+        sub:'Cold water, October light, rituals that hold a season together.',
+        by:'Photography dispatch',
+        html:`
+          <p>The water kept the day honest. We floated under live oaks and counted the ways the sun found us through the leaves. Everyone spoke softly, as if turned down by the clear blue itself.</p>
+          <figure>
+            <img src="https://images.unsplash.com/photo-1504898770365-14faca6f8a4b?q=80&w=1600&auto=format&fit=crop" alt="Spring run"/>
+            <figcaption>Spring run, Florida. Photo: A.M.</figcaption>
+          </figure>
+          <p>I wrote nothing for an hour and felt better for it.</p>
+        `
+      },
+      issue4:{
+        flag:'Vol. I · Issue 4', date:'Nov 2025', title:'Motel Mirror',
+        cover:'https://images.unsplash.com/photo-1558980664-10eaaffc78d2?q=80&w=1600&auto=format&fit=crop',
+        card:'Late-night neon, a key on a ring, and the version of you that checks in alone.',
+        sub:'Neon reflections and borrowed rooms.',
+        by:'Words & Photos by A.M.',
+        html:`
+          <p>Check-in is a ritual of reinvention. The clerk slides a cheap pen across faux marble and I write a different last name without meaning to.</p>
+          <figure>
+            <img src="https://images.unsplash.com/photo-1519255122284-c3acd66be602?q=80&w=1600&auto=format&fit=crop" alt="Motel neon"/>
+            <figcaption>Motel neon, somewhere off I‑95.</figcaption>
+          </figure>
+          <p>Rooms like these remember every conversation you tried not to have.</p>
+        `
+      },
+      issue5:{
+        flag:'Vol. I · Issue 5', date:'Nov 2025', title:'Blue Spring, October',
+        cover:'https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1600&auto=format&fit=crop',
+        card:'Cold water tests the truth. Everyone gets quieter.',
+        sub:'Field notes from a Florida morning.',
+        by:'Photography dispatch',
+        html:`
+          <p>The first step always lies. The second tells you what the river really plans.</p>
+          <figure>
+            <img src="https://images.unsplash.com/photo-1504898770365-14faca6f8a4b?q=80&w=1600&auto=format&fit=crop" alt="Spring run"/>
+            <figcaption>Run clear enough to edit your own thoughts.</figcaption>
+          </figure>
+          <p>We kept the caps on our words and let the light do the talking.</p>
+        `
+      },
+      issue6:{
+        flag:'Vol. I · Issue 6', date:'Nov 2025', title:'Rest Stop Prayers',
+        cover:'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?q=80&w=1600&auto=format&fit=crop',
+        card:'Coffee lids, truck brake hiss, and the quiet inventory of what you still owe.',
+        sub:'Micro‑observations from the long in‑between.',
+        by:'A.M.',
+        html:`
+          <p>Every rest stop has a chapel if you know where to look: the fluorescent aisle where you decide to keep going.</p>
+        `
+      },
+      issue7:{
+        flag:'Vol. I · Issue 7', date:'Dec 2025', title:'Route to Walhalla',
+        cover:'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?q=80&w=1600&auto=format&fit=crop',
+        card:'Family, foothills, and the weight of a last name.',
+        sub:'Notes on belonging from the Carolina edge.',
+        by:'Words & Photos by Asher Martinelli',
+        html:`
+          <p>Some exits feel like invitations. Others feel like promises you agreed to long before you could drive.</p>
+        `
+      },
+      issue8:{
+        flag:'Vol. I · Issue 8', date:'Dec 2025', title:'Left Lane, Empty',
+        cover:'https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1600&auto=format&fit=crop',
+        card:'Cruise control and the myth of outrunning your thoughts.',
+        sub:'A meditation at highway speeds.',
+        by:'A.M.',
+        html:`
+          <p>The car knows more about my habits than I do. It forgives me anyway.</p>
+        `
+      },
+      issue9:{
+        flag:'Vol. I · Issue 9', date:'Dec 2025', title:'Boca at 2 A.M.',
+        cover:'https://images.unsplash.com/photo-1499084732479-de2c02d45fc4?q=80&w=1600&auto=format&fit=crop',
+        card:'Parking lot sodium lights and the soft physics of goodbyes.',
+        sub:'Field notes from home after hours.',
+        by:'Photography dispatch',
+        html:`
+          <p>There are more stories in a closed strip mall than in most daylight neighborhoods.</p>
+        `
+      },
+      issue10:{
+        flag:'Vol. I · Issue 10', date:'Jan 2026', title:'Ice & Ink',
+        cover:'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1600&auto=format&fit=crop',
+        card:'Hockey tape, cold air, and the religion of the rink.',
+        sub:'A love letter to motion.',
+        by:'Words & Photos by A.M.',
+        html:`
+          <p>The locker room smells like ritual. Every knot a sentence, every skate a paragraph.</p>
+        `
+      }
+    };
+
+
+    const modal = document.getElementById('modal');
+    const flag = document.getElementById('flag');
+    const date = document.getElementById('date');
+    const title = document.getElementById('title');
+    const sub = document.getElementById('sub');
+    const by = document.getElementById('byline');
+    const content = document.getElementById('content');
+
+    function openIssue(key){
+      const data = ISSUES[key];
+      if(!data) return;
+      flag.textContent = data.flag; date.textContent = data.date; title.textContent = data.title; sub.textContent = data.sub; by.textContent = data.by; content.innerHTML = data.html;
+      modal.classList.add('open');
+      document.body.style.overflow='hidden';
+    }
+    function closeIssue(){ modal.classList.remove('open'); document.body.style.overflow='auto'; }
+
+    // Build covers and shelves dynamically so adding issues is easy
+    const shelvesContainer = document.getElementById('shelves');
+
+    function createCover(key, data){
+      const art = document.createElement('article');
+      art.className = 'cover';
+      art.setAttribute('role','listitem');
+      art.dataset.issue = key;
+      art.innerHTML = `
+        <span class="price">$0.00</span>
+        <div class="flag"><span>${data.flag || 'Vol. I · Issue'}</span><span>${data.date || ''}</span></div>
+        <div class="headline">${data.title || 'Untitled'}</div>
+        <div class="thumb" style="background-image:url('${data.cover || "https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1200&auto=format&fit=crop"}')"></div>
+        <p class="lede">${data.card || data.sub || ''}</p>
+        <div class="meta">${data.by || ''}</div>
+      `;
+      art.addEventListener('click',()=>openIssue(key));
+      return art;
+    }
+
+    function enableDragScroll(el){
+      let down=false,startX=0,scrollStart=0;
+      el.addEventListener('pointerdown',e=>{down=true;el.classList.add('dragging');startX=e.pageX;scrollStart=el.scrollLeft;el.setPointerCapture(e.pointerId);});
+      el.addEventListener('pointermove',e=>{if(!down) return; el.scrollLeft = scrollStart - (e.pageX - startX);});
+      ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>{down=false;el.classList.remove('dragging');}));
+    }
+
+    function renderShelves(){
+      const keys = Object.keys(ISSUES);
+      const PER_SHELF = 8; // change this number to control how many covers per shelf
+      shelvesContainer.innerHTML = '';
+      let shelf;
+      keys.forEach((key,i)=>{
+        if(i % PER_SHELF === 0){
+          shelf = document.createElement('div');
+          shelf.className = 'shelf';
+          shelf.setAttribute('role','list');
+          shelvesContainer.appendChild(shelf);
+          enableDragScroll(shelf);
+        }
+        shelf.appendChild(createCover(key, ISSUES[key]));
+      });
+    }
+
+    renderShelves();
+
+    document.getElementById('close').addEventListener('click',closeIssue);
+    modal.addEventListener('click',e=>{ if(e.target===modal) closeIssue(); }); });
+
+  </script>
+</body>
+</html>
